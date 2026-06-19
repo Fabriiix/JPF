@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Para Ti</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,700;1,400&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --color-texto: #2a2a2a;
+            --color-acento: #e5989b; 
+            --color-oscuro: #1a1a1a;
+            --fuente-titulos: 'Cormorant Garamond', serif;
+            --fuente-textos: 'Montserrat', sans-serif;
+        }
+
+        * {
+            margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: linear-gradient(-45deg, #fde4e9, #fcedf2, #e8ddf1, #fcf9f9);
+            background-size: 400% 400%;
+            animation: moverFondo 15s ease infinite;
+            color: var(--color-texto);
+            font-family: var(--fuente-textos);
+            line-height: 1.7;
+            overflow-x: hidden;
+            width: 100vw;
+            overflow-y: hidden; /* Se oculta hasta que ponga la clave */
+        }
+
+        @keyframes moverFondo {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        /* =========================================
+           NIEBLA Y GALERÍA (Sin texto de nombre)
+           ========================================= */
+        .blur { filter: blur(10px); transition: filter 1s ease; cursor: pointer; }
+        .nitido { filter: blur(0px); }
+
+        .galeria-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 10px; padding: 20px;
+        }
+        .foto-item { width: 100%; aspect-ratio: 1 / 1; overflow: hidden; border-radius: 8px; position: relative; }
+        .foto-item img { width: 100%; height: 100%; object-fit: cover; }
+
+        /* =========================================
+           PANTALLA DE BLOQUEO (LOGIN)
+           ========================================= */
+        #pantalla-bloqueo {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(255, 255, 255, 0.4); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+            display: flex; justify-content: center; align-items: center; z-index: 9999; transition: opacity 1s ease, visibility 1s ease;
+        }
+        .caja-login { background: rgba(255, 255, 255, 0.85); padding: 40px 30px; border-radius: 20px; text-align: center; box-shadow: 0 15px 35px rgba(0,0,0,0.1); border: 1px solid rgba(255, 255, 255, 1); width: 90%; max-width: 350px; }
+        .caja-login h2 { font-family: var(--fuente-titulos); font-size: 2.2rem; color: var(--color-oscuro); margin-bottom: 10px; }
+        .caja-login p { font-size: 0.95rem; color: #555; margin-bottom: 25px; }
+        .caja-login input { width: 100%; padding: 12px 15px; border: 2px solid #eee; border-radius: 10px; font-family: var(--fuente-textos); font-size: 1rem; text-align: center; margin-bottom: 20px; outline: none; }
+        .caja-login input:focus { border-color: var(--color-acento); }
+        .caja-login button { background-color: var(--color-acento); color: white; border: none; padding: 12px 30px; border-radius: 30px; font-family: var(--fuente-textos); font-size: 1rem; font-weight: 500; cursor: pointer; width: 100%; }
+        #mensaje-error { color: #d9534f; font-size: 0.85rem; margin-top: 15px; margin-bottom: 0; display: none; }
+
+        /* CORAZONES */
+        #contenedor-corazones { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+        .corazon { position: absolute; bottom: -10vh; background-color: rgba(229, 152, 155, 0.4); width: 10px; height: 10px; transform: rotate(-45deg); animation: flotar 12s infinite ease-in; filter: blur(1px); }
+        .corazon::before, .corazon::after { content: ''; position: absolute; width: 10px; height: 10px; background-color: inherit; border-radius: 50%; }
+        .corazon::before { top: -5px; left: 0; } .corazon::after { top: 0; left: 5px; }
+        @keyframes flotar { 0% { transform: rotate(-45deg) translateY(0) scale(0.8); opacity: 0; } 20% { opacity: 0.8; } 100% { transform: rotate(-45deg) translateY(-800px) scale(1.2); opacity: 0; } }
+
+        /* =========================================
+           CONTENIDO Y ANIMACIÓN DE TEXTO
+           ========================================= */
+        #contenido-principal { opacity: 0; visibility: hidden; transition: opacity 2s ease; }
+        .hero { height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 20px; position: relative; z-index: 1; }
+        .hero h1 { font-family: var(--fuente-titulos); font-size: 3.5rem; color: var(--color-oscuro); margin-bottom: 10px; }
+        .hero p { font-size: 1.1rem; font-style: italic; color: #555; padding: 0 10px; }
+        
+        .seccion-carta { padding: 40px 15px; position: relative; z-index: 1; }
+        .carta-contenedor { background: rgba(255, 255, 255, 0.75); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.8); padding: 35px 20px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+        
+        .carta-contenedor p, .carta-contenedor .firma { opacity: 0; transform: translateY(20px); transition: opacity 1s ease, transform 1s ease; margin-bottom: 20px; text-align: left; font-size: 1.05rem; color: #3a3a3a; }
+        .carta-contenedor p.visible, .carta-contenedor .firma.visible { opacity: 1; transform: translateY(0); }
+        .firma { text-align: right !important; font-family: var(--fuente-titulos); font-size: 1.8rem; font-style: italic; color: var(--color-acento); margin-top: 30px; }
+
+        footer { text-align: center; padding: 40px 20px 80px 20px; background-color: var(--color-oscuro); color: rgba(255,255,255,0.7); font-family: var(--fuente-titulos); font-size: 1.1rem; }
+    </style>
+</head>
+<body>
+
+    <div id="contenedor-corazones"></div>
+
+    <!-- PANTALLA DE BLOQUEO -->
+    <div id="pantalla-bloqueo">
+        <div class="caja-login">
+            <h2>Nuestra Fecha</h2>
+            <p>Ingresa la fecha en la que empezó nuestra historia.</p>
+            <input type="text" id="input-clave" placeholder="DD/MM/AAAA" maxlength="10" oninput="formatearFecha(this)">
+            <button onclick="verificarClave()">Desbloquear</button>
+            <p id="mensaje-error">Esa fecha no es correcta, intenta de nuevo.</p>
+        </div>
+    </div>
+    
+    <!-- CONTENIDO PRINCIPAL -->
+    <div id="contenido-principal">
+        <header class="hero">
+            <h1>Para JAMILETH</h1>
+            <p>"Hay recuerdos que merecen ser guardados, no importa el destino, sino el viaje."</p>
+        </header>
+
+        <section class="seccion-carta">
+            <div class="carta-contenedor">
+                <p>Hola, Jamileth, o como te dije alguna vez, con Y suena más bonito…</p>
+
+                <p>Probablemente encontrarte con esto sea la última cosa que esperabas. La verdad es que pensé incontables veces si debía escribirte o simplemente guardar todo esto para mí. Escribí mil mensajes en mi cabeza y borré otros mil antes de que existieran. Ninguno lograba decir lo que realmente sentía.</p>
+
+                <p>Un mensaje de WhatsApp me parecía demasiado pequeño para todo lo que llevo dentro. Se perdería entre conversaciones, notificaciones y el paso del tiempo. Por eso decidí hacer algo diferente. Quise crear un lugar donde estas palabras pudieran quedarse, un rincón que existiera solo para agradecerte, recordarte y despedirme de la forma en que nuestro capítulo merecía.</p>
+
+                <p>Con el paso de los días entendí que las despedidas no duelen cuando suceden. Lo que realmente duele es todo lo que viene después.</p>
+
+                <p>Duele cuando pasa algo bonito y, por costumbre, mi mano busca el teléfono para contártelo… hasta que recuerdo que ya no puedo hacerlo. Duele cuando escucho una canción que alguna vez cantamos o cuando paso por un lugar donde estuvimos y, por un instante, mi corazón todavía espera encontrarte ahí.</p>
+
+                <p>Nunca imaginé que alguien pudiera convertirse en parte de mi rutina de una forma tan silenciosa y tan profunda. Llegaste sin hacer ruido, pero cambiaste muchas cosas dentro de mí. Sin darte cuenta derribaste barreras que llevaba años construyendo. Contigo aprendí lo que era sentirse en paz. Sentía que, mientras estuvieras a mi lado, cualquier problema del mundo podía esperar.</p>
+
+                <p>Y es curioso… porque cuando uno recuerda a alguien, casi nunca extraña los grandes momentos. No extraño los días especiales ni las ocasiones importantes. Extraño lo simple.</p>
+
+                <p>Extraño esas salidas al Cotopaxi, donde cualquier conversación terminaba convirtiéndose en una risa. Extraño mis chistes malos y esa forma en la que, aunque dijeras que eran malos, siempre terminabas riéndote.</p>
+
+                <p>Pero, sobre todo, extraño nuestras llamadas de todas las noches. Esas conversaciones interminables donde hablábamos de cómo había sido el día, de nuestros miedos, de nuestros planes y de ese sueño tan grande que todavía llevas en el corazón. Esos momentos, que parecían tan normales, hoy son los recuerdos que más atesoro. Porque ahí entendí que la felicidad no siempre estaba en hacer cosas extraordinarias. A veces la felicidad simplemente era escucharte decir “¿cómo estuvo tu día?”.</p>
+
+                <p>Contigo conocí una versión de mí que jamás había visto. Me enseñaste que incluso en los días más difíciles siempre existía una razón para seguir adelante. Me enseñaste que los sueños no son imposibles cuando uno lucha por ellos. Me enseñaste a sonreír cuando todo parecía salir mal.</p>
+
+                <p>Nunca voy a olvidar la paciencia que tuviste conmigo. Gracias por escucharme cuando ni yo entendía lo que sentía. Gracias por creer en mí cuando ni siquiera yo era capaz de hacerlo. Gracias por hacerme sentir suficiente. Ser amado por ti fue uno de los regalos más grandes que la vida pudo darme.</p>
+
+                <p>No voy a mentirte. Todavía duele.</p>
+
+                <p>Hay noches en las que los recuerdos llegan sin pedir permiso y me pregunto en qué momento nos perdimos, en qué momento comenzamos a caminar en direcciones diferentes. Y aunque busqué respuestas, entendí que no todas las historias terminan porque alguien dejó de amar. A veces terminan porque la vida simplemente lleva a las personas por caminos distintos. Aceptar eso ha sido muy difícil.</p>
+
+                <p>Soltarte nunca significó dejar de quererte. De hecho, creo que dejarte ir fue la forma más sincera de demostrar el amor que siempre sentí por ti. Porque el amor también consiste en desear la felicidad de la otra persona, incluso cuando esa felicidad ya no te incluye. Preferí quedarme con el recuerdo de todo lo bonito que vivimos. Y esos recuerdos nadie podrá quitármelos jamás.</p>
+
+                <p>Quiero que tengas muy claro algo: No escribo esto esperando que cambies de opinión. No busco que regreses. No busco despertar culpa, nostalgia ni hacerte sentir incómoda. Solo necesitaba decirte todo aquello que el corazón todavía guardaba en silencio. Y quería que supieras que, si algún día dudas de ti misma, si la vida se pone difícil o sientes que no eres suficiente, recuerdes esto:</p>
+
+                <p><strong>Fuiste profundamente amada. Más de lo que probablemente alguna vez imaginaste. Dejaste una huella imposible de borrar. Y eso nadie podrá cambiarlo.</strong></p>
+
+                <p>Desde el fondo de mi corazón deseo que la vida te regale todo aquello que soñaste. Deseo que un día puedas convertirte en esa oficial de policía de la que tantas veces me hablaste. Nunca dudé de ti, porque siempre admiré la fuerza con la que perseguías cada meta. Sé que vas a lograrlo. Espero que encuentres personas que sepan valorar el corazón tan bonito que tienes, que nunca dejes de sonreír y que jamás pierdas esa forma tan única de iluminar la vida de quienes te rodean.</p>
+
+                <p>El amor que siento por ti no desapareció el día en que nos despedimos. Sigue aquí. Quizá más silencioso, quizá más maduro, pero sigue ocupando un lugar muy importante. Todavía te quiero. Y creo que voy a seguir queriéndote por mucho tiempo. No porque viva aferrado al pasado, sino porque el amor que construimos fue real. Ya no es un amor que quiera retenerte ni pedirte que vuelvas; es un amor que simplemente desea verte feliz, aunque esa felicidad ya no sea a mi lado.</p>
+
+                <p>Ojalá que, cuando pasen los años y alguien mencione mi nombre, puedas sonreír con tranquilidad y pensar: “Fue una historia bonita.” Porque para mí siempre serás eso. Uno de los capítulos más felices de mi vida.</p>
+
+                <p>Este pequeño espacio se quedará aquí, guardando todo aquello que quizás ya nunca podremos decirnos frente a frente. Gracias por cada abrazo. Gracias por cada llamada. Gracias por cada sonrisa. Gracias por enseñarme que el amor existe y que puede cambiar una vida para siempre.</p>
+
+                <p>Cuídate mucho, Yami. Sé inmensamente feliz. Cumple cada uno de tus sueños. Y cuando mires al cielo, recuerda que hubo alguien que, con todo el corazón, siempre deseó que te fuera bien.</p>
+
+                <p>No voy a esconderte una verdad que sería injusto callar: siempre habrá una parte de mí que sonreirá al recordar que, por un tiempo, tuve la inmensa suerte de coincidir contigo.</p>
+
+                <div class="firma">Con todo el amor, el respeto y el agradecimiento que siempre voy a sentir por ti,<br><strong>Fabrix.</strong></div>
+            </div>
+        </section>
+
+        <section class="seccion-galeria">
+            <h2 style="text-align: center; font-family: var(--fuente-titulos); font-size: 2.8rem; margin-bottom: 20px;">Fotografías</h2>
+            <div id="contenedor-fotos" class="galeria-grid"></div>
+        </section>
+
+        <footer>
+            <p>Hecho con respeto y cariño infinito.</p>
+        </footer>
+    </div>
+
+    <!-- JAVASCRIPT DE LÓGICA Y ANIMACIONES -->
+    <script>
+        const CLAVE_SECRETA = "08/10/2024";
+
+        function formatearFecha(input) {
+            let valor = input.value.replace(/\D/g, '');
+            let formateado = '';
+            if (valor.length > 0) formateado += valor.substring(0, 2);
+            if (valor.length > 2) formateado += '/' + valor.substring(2, 4);
+            if (valor.length > 4) formateado += '/' + valor.substring(4, 8);
+            input.value = formateado;
+        }
+
+        function verificarClave() {
+            const intento = document.getElementById('input-clave').value.trim();
+            const mensajeError = document.getElementById('mensaje-error');
+
+            if (intento === CLAVE_SECRETA) {
+                const bloqueo = document.getElementById('pantalla-bloqueo');
+                bloqueo.style.opacity = '0';
+                
+                setTimeout(() => {
+                    bloqueo.style.visibility = 'hidden';
+                    document.getElementById('contenido-principal').style.visibility = 'visible';
+                    document.getElementById('contenido-principal').style.opacity = '1';
+                    document.body.style.overflowY = 'auto';
+                }, 800);
+            } else {
+                mensajeError.style.display = 'block';
+            }
+        }
+
+        // GENERADOR DE LAS 245 FOTOS (SOPORTE INTELIGENTE .JPG Y .JPEG)
+        const contenedorFotos = document.getElementById('contenedor-fotos');
+        for (let i = 1; i <= 99; i++) {
+            let numero = i.toString().padStart(3, '0');
+            let nombreArchivo = `P_${numero}.jpg`; // Intenta cargar .jpg inicialmente
+            
+            let div = document.createElement('div');
+            div.className = 'foto-item blur';
+            div.onclick = function() { this.classList.replace('blur', 'nitido'); };
+            
+            // Si la imagen .jpg falla, el atributo 'onerror' la cambia automáticamente a .jpeg
+            div.innerHTML = `
+                <img src="${nombreArchivo}" alt="Recuerdo ${numero}" loading="lazy" onerror="this.onerror=null; this.src=this.src.replace('.jpg', '.jpeg');">
+            `;
+            contenedorFotos.appendChild(div);
+        }
+
+        // EFECTO DE CORAZONES FLOTANTES
+        function crearCorazon() {
+            const cont = document.getElementById('contenedor-corazones');
+            const corazon = document.createElement('div');
+            corazon.classList.add('corazon');
+            corazon.style.left = Math.random() * 100 + 'vw';
+            corazon.style.animationDuration = Math.random() * 5 + 10 + 's';
+            cont.appendChild(corazon);
+            setTimeout(() => { corazon.remove(); }, 15000);
+        }
+        setInterval(crearCorazon, 2000);
+
+        // ANIMACIÓN DE LECTURA AL HACER SCROLL
+        document.addEventListener("DOMContentLoaded", function() {
+            const parrafosCarta = document.querySelectorAll('.carta-contenedor p, .carta-contenedor .firma');
+            const cartaObserver = new IntersectionObserver((entries, observer) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        setTimeout(() => { entry.target.classList.add('visible'); }, 100);
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.1, rootMargin: "0px 0px -20px 0px" });
+            
+            parrafosCarta.forEach(p => cartaObserver.observe(p));
+        });
+    </script>
+</body>
+</html>
